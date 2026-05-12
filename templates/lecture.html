@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-8">
+        <h2>{{ lecture.title }}</h2>
+        <p class="text-muted">{{ lecture.date.strftime('%B %d, %Y') }} | Speaker: {{ lecture.speaker or 'Unknown' }}</p>
+    </div>
+    <div class="col-4 text-end">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-primary">← Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5>Notes</h5>
+                <p>{{ lecture.notes or 'No notes added.' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>Transcript</h5>
+            <div>
+                <input type="text" id="searchHighlight" class="form-control form-control-sm" placeholder="Highlight keyword..." style="width:200px;display:inline">
+                <button class="btn btn-sm btn-outline-primary" onclick="highlightText()">Highlight</button>
+            </div>
+        </div>
+        <div class="transcript-container" id="transcript" style="font-size: {{ current_user.font_size }}px;">
+            {{ lecture.transcript or 'No transcript available.' }}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function highlightText() {
+    var input = document.getElementById('searchHighlight');
+    var keyword = input.value.trim();
+    var container = document.getElementById('transcript');
+    var originalText = container.innerText;
+    if (!keyword) {
+        // restore original text (but we lost it? better to store original)
+        // For simplicity, just reload page or use a data attribute
+        location.reload();
+        return;
+    }
+    // Escape regex special characters
+    var escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var regex = new RegExp('(' + escaped + ')', 'gi');
+    var highlighted = originalText.replace(regex, '<span class="highlight">$1</span>');
+    container.innerHTML = highlighted;
+}
+</script>
+{% endblock %}
